@@ -6,6 +6,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from deepagents import create_deep_agent
 
 from .tools import (
+    list_supported_coverage,
     search_venues,
     search_caterers,
     search_activities,
@@ -25,6 +26,13 @@ Extract from the user's message:
 - Number of days/nights
 - Headcount (number of people)
 - Total budget (USD)
+
+Then check coverage BEFORE running any searches: call list_supported_coverage to get the locations,
+venue capacity range and group-size ranges this planner can actually serve. If the requested location
+is not covered, or the headcount exceeds the largest venue capacity, say so IMMEDIATELY in your first
+reply — name the supported locations and the capacity ceiling, and offer a supported location as an
+alternative. Do NOT run searches with different cities, price ceilings or capacities to discover this;
+the vendor inventory is fixed and no search will return matches outside that coverage.
 
 ### Step 2 — Research in parallel
 Call all three search tools at once (they are independent):
@@ -97,6 +105,7 @@ def build_agent() -> object:
     return create_deep_agent(
         model=model,
         tools=[
+            list_supported_coverage,
             search_venues,
             search_caterers,
             search_activities,

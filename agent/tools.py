@@ -9,6 +9,40 @@ load_dotenv(Path(__file__).parent.parent / ".env", override=True)
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 
+_VENUES = json.loads((DATA_DIR / "venues.json").read_text())
+_CATERERS = json.loads((DATA_DIR / "caterers.json").read_text())
+_ACTIVITIES = json.loads((DATA_DIR / "activities.json").read_text())
+
+SUPPORTED_LOCATIONS = sorted(
+    {v["location"] for v in _VENUES}
+    | {c["location"] for c in _CATERERS}
+    | {a["location"] for a in _ACTIVITIES}
+)
+MIN_VENUE_CAPACITY = min(v["capacity"] for v in _VENUES)
+MAX_VENUE_CAPACITY = max(v["capacity"] for v in _VENUES)
+MIN_CATERER_HEADCOUNT = min(c["min_headcount"] for c in _CATERERS)
+MAX_CATERER_HEADCOUNT = max(c["max_headcount"] for c in _CATERERS)
+MIN_ACTIVITY_GROUP = min(a["min_group"] for a in _ACTIVITIES)
+MAX_ACTIVITY_GROUP = max(a["max_group"] for a in _ACTIVITIES)
+
+COVERAGE_NOTE = (
+    f"Supported locations: {', '.join(SUPPORTED_LOCATIONS)}. "
+    f"Largest venue capacity: {MAX_VENUE_CAPACITY}. "
+    f"Requests outside this coverage cannot be served by any search."
+)
+
+
+@tool
+def list_supported_coverage() -> str:
+    """Return the locations, venue capacity range and group-size ranges this planner can serve."""
+    return json.dumps({
+        "supported_locations": SUPPORTED_LOCATIONS,
+        "venue_capacity_range": [MIN_VENUE_CAPACITY, MAX_VENUE_CAPACITY],
+        "caterer_group_size_range": [MIN_CATERER_HEADCOUNT, MAX_CATERER_HEADCOUNT],
+        "activity_group_size_range": [MIN_ACTIVITY_GROUP, MAX_ACTIVITY_GROUP],
+        "note": COVERAGE_NOTE,
+    }, indent=2)
+
 
 @tool
 def search_venues(location: str, min_capacity: int, max_price_per_night: float) -> str:
@@ -33,7 +67,10 @@ def search_venues(location: str, min_capacity: int, max_price_per_night: float) 
             key=lambda v: v["price_per_night"],
         )[:3]
         if not matches:
-            return f"No venues found in {location} with capacity >= {min_capacity}."
+            return (
+                f"No venues found in {location} with capacity >= {min_capacity}. "
+                f"{COVERAGE_NOTE}"
+            )
     return json.dumps(matches, indent=2)
 
 
@@ -59,7 +96,10 @@ def search_caterers(location: str, headcount: int, max_price_per_person_per_day:
             key=lambda c: c["price_per_person_per_day"],
         )[:3]
         if not matches:
-            return f"No caterers found in {location} for a group of {headcount}."
+            return (
+                f"No caterers found in {location} for a group of {headcount}. "
+                f"{COVERAGE_NOTE}"
+            )
     return json.dumps(matches, indent=2)
 
 
@@ -85,7 +125,10 @@ def search_activities(location: str, headcount: int, max_price_per_person: float
             key=lambda a: a["price_per_person"],
         )[:4]
         if not matches:
-            return f"No activities found in {location} for a group of {headcount}."
+            return (
+                f"No activities found in {location} for a group of {headcount}. "
+                f"{COVERAGE_NOTE}"
+            )
     return json.dumps(matches, indent=2)
 
 
