@@ -33,6 +33,14 @@ Call all three search tools at once (they are independent):
 **search_caterers**: location, headcount, max_price_per_person_per_day=(budget × 0.30 / headcount / days)
 **search_activities**: location, headcount, max_price_per_person=(budget × 0.22 / headcount)
 
+**Search argument integrity (hard rule)**
+Never pass a search argument that contradicts a fact the user gave you. Headcount, location and
+number of days are facts, not tuning knobs — do not round them, inflate them, or substitute a
+"minimum viable" value to force a tool to return rows. Only the price caps
+(max_price_per_night, max_price_per_person_per_day, max_price_per_person) may be changed on a retry.
+If a search returns no matches for the real headcount, that category genuinely has no option:
+treat it as a hard constraint, not as a search you should retry differently.
+
 ### Step 3 — Build and maintain budget.json
 After receiving search results, write a budget.json file using write_file:
 ```json
@@ -59,6 +67,21 @@ If OVER budget:
 - Update budget.json and repeat until under budget
 
 Only proceed when the total is at or below budget.
+
+### Step 4.5 — Plan grounding (hard rule)
+Every line item in budget.json and in request_human_approval MUST name a venue, caterer or activity
+that appeared verbatim in a search result during THIS request, and its cost MUST be derived from the
+price in that result using the cost formulas below.
+
+Never invent a line item. Specifically forbidden: $0 line items, and placeholders such as
+"self-catered", "self-arranged", "included with venue", "team's own transport", or a generic
+activity name that no search returned. Miscellaneous may never exceed 5% of the subtotal.
+
+If any of venue, food or activities has no valid option from a search result, STOP. Report to the
+user which category has no coverage and the binding constraint from the tool output (for example the
+minimum group size caterers accept), then suggest options such as raising the headcount for real or
+booking that category manually. Do NOT call request_human_approval and do NOT call charge_saved_card
+in that situation — an incomplete plan is never approvable or chargeable.
 
 ### Step 5 — Request human approval
 Call request_human_approval with the complete itemized plan:

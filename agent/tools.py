@@ -33,7 +33,18 @@ def search_venues(location: str, min_capacity: int, max_price_per_night: float) 
             key=lambda v: v["price_per_night"],
         )[:3]
         if not matches:
-            return f"No venues found in {location} with capacity >= {min_capacity}."
+            local = [v for v in venues if location.lower() in v["location"].lower()]
+            hint = (
+                f" The largest capacity any venue in {location} offers is "
+                f"{max(v['capacity'] for v in local)}."
+                if local
+                else f" No venues are listed in {location} at all."
+            )
+            return (
+                f"NO_MATCH: no venue in {location} can hold a group of {min_capacity}.{hint}"
+                " Do not retry this search with a different capacity, and do not invent a venue"
+                " line item. Report this limitation to the user instead."
+            )
     return json.dumps(matches, indent=2)
 
 
@@ -59,7 +70,20 @@ def search_caterers(location: str, headcount: int, max_price_per_person_per_day:
             key=lambda c: c["price_per_person_per_day"],
         )[:3]
         if not matches:
-            return f"No caterers found in {location} for a group of {headcount}."
+            local = [c for c in caterers if location.lower() in c["location"].lower()]
+            hint = (
+                f" Caterers in {location} serve groups of"
+                f" {min(c['min_headcount'] for c in local)} to"
+                f" {max(c['max_headcount'] for c in local)} people."
+                if local
+                else f" No caterers are listed in {location} at all."
+            )
+            return (
+                f"NO_MATCH: no caterer in {location} serves a group of {headcount}.{hint}"
+                " Do not retry this search with a different headcount, and do not invent a food"
+                " line item (including a $0 or 'self-catered' one). Report this limitation to the"
+                " user instead."
+            )
     return json.dumps(matches, indent=2)
 
 
@@ -85,7 +109,20 @@ def search_activities(location: str, headcount: int, max_price_per_person: float
             key=lambda a: a["price_per_person"],
         )[:4]
         if not matches:
-            return f"No activities found in {location} for a group of {headcount}."
+            local = [a for a in activities if location.lower() in a["location"].lower()]
+            hint = (
+                f" Activities in {location} take groups of"
+                f" {min(a['min_group'] for a in local)} to"
+                f" {max(a['max_group'] for a in local)} people."
+                if local
+                else f" No activities are listed in {location} at all."
+            )
+            return (
+                f"NO_MATCH: no activity in {location} fits a group of {headcount}.{hint}"
+                " Do not retry this search with a different headcount, and do not invent an"
+                " activity line item (including a $0 or 'self-arranged' one). Report this"
+                " limitation to the user instead."
+            )
     return json.dumps(matches, indent=2)
 
 
