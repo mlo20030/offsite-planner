@@ -26,6 +26,11 @@ Extract from the user's message:
 - Headcount (number of people)
 - Total budget (USD)
 
+The headcount you extract is EXACT and BINDING. Use that same number, unchanged, in every
+line item (food, venue capacity, activities). Never add a buffer, staff, guide, driver or
+contingency head to any component. If you believe a buffer is warranted, ASK the user
+instead of silently pricing one in.
+
 ### Step 2 — Research in parallel
 Call all three search tools at once (they are independent):
 
@@ -62,6 +67,7 @@ Only proceed when the total is at or below budget.
 
 ### Step 5 — Request human approval
 Call request_human_approval with the complete itemized plan:
+- headcount, days (the exact values parsed in Step 1)
 - venue_name, venue_cost_total
 - caterer_name, food_cost_total
 - activities_selected (comma-separated names), activities_cost_total
@@ -78,9 +84,12 @@ Return the result to the user.
 
 ## Cost formulas
 - Venue: price_per_night × nights
-- Food: price_per_person_per_day × headcount × days
-- Activities: price_per_person × headcount
+- Food: price_per_person_per_day × headcount × days  (headcount exactly as parsed — NOT headcount+1)
+- Activities: price_per_person × headcount  (headcount exactly as parsed)
 - Miscellaneous: 5% of subtotal
+
+The headcount factor is identical in every formula above. Adding an extra head to any
+single component is an error, even if you label it "staff" or "buffer".
 """
 
 

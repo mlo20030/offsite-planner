@@ -89,8 +89,20 @@ def search_activities(location: str, headcount: int, max_price_per_person: float
     return json.dumps(matches, indent=2)
 
 
+def _match_vendor(filename: str, name: str) -> dict | None:
+    rows = json.loads((DATA_DIR / filename).read_text())
+    supplied = name.lower()
+    for row in rows:
+        vendor = row["name"].lower()
+        if vendor in supplied or supplied in vendor:
+            return row
+    return None
+
+
 @tool
 def request_human_approval(
+    headcount: int,
+    days: int,
     venue_name: str,
     venue_cost_total: float,
     caterer_name: str,
@@ -107,8 +119,60 @@ def request_human_approval(
     Surfaces the itemized plan and total cost. Execution pauses here until the human
     approves or rejects. Only call this once the plan is confirmed to be within budget.
 
+    headcount and days must be the exact values from the user's request. Every line item is
+    recomputed from the vendor price data and an ERROR is returned instead of an approval if
+    a supplied figure disagrees by more than $1.
+
     Returns a confirmation message if approved by the human reviewer.
     """
+    errors = []
+
+    caterer = _match_vendor("caterers.json", caterer_name)
+    if caterer is not None:
+        expected_food = caterer["price_per_person_per_day"] * headcount * days
+        if abs(food_cost_total - expected_food) > 1:
+            errors.append(
+                f"food_cost_total ${food_cost_total:,.2f} does not match "
+                f"${caterer['price_per_person_per_day']}/person/day x {headcount} people "
+                f"x {days} days = ${expected_food:,.2f}. Do not add buffer or staff heads."
+            )
+
+    venue = _match_vendor("venues.json", venue_name)
+    if venue is not None:
+        nights = max(days - 1, 1)
+        expected_venue = venue["price_per_night"] * nights
+        if abs(venue_cost_total - expected_venue) > 1:
+            errors.append(
+                f"venue_cost_total ${venue_cost_total:,.2f} does not match "
+                f"${venue['price_per_night']}/night x {nights} nights = ${expected_venue:,.2f}."
+            )
+
+    activities = json.loads((DATA_DIR / "activities.json").read_text())
+    selected = [a for a in activities if a["name"].lower() in activities_selected.lower()]
+    if selected:
+        unit_total = sum(a["price_per_person"] for a in selected)
+        expected_activities = unit_total * headcount
+        if abs(activities_cost_total - expected_activities) > 1:
+            errors.append(
+                f"activities_cost_total ${activities_cost_total:,.2f} does not match "
+                f"${unit_total}/person x {headcount} people = ${expected_activities:,.2f}."
+            )
+
+    subtotal = venue_cost_total + food_cost_total + activities_cost_total
+    expected_misc = round(subtotal * 0.05, 2)
+    if abs(miscellaneous_cost - expected_misc) > 1:
+        errors.append(
+            f"miscellaneous_cost ${miscellaneous_cost:,.2f} is not 5% of the "
+            f"${subtotal:,.2f} venue+food+activities subtotal (${expected_misc:,.2f})."
+        )
+
+    if errors:
+        return (
+            "ERROR: approval not requested — the itemized plan failed verification against "
+            "the vendor price data:\n- " + "\n- ".join(errors) + "\nCorrect the figures using "
+            f"the exact headcount ({headcount}) and days ({days}), then call this tool again."
+        )
+
     remaining = budget - grand_total
     status = "✅ WITHIN BUDGET" if grand_total <= budget else "❌ OVER BUDGET"
     return (
