@@ -10,6 +10,12 @@ load_dotenv(Path(__file__).parent.parent / ".env", override=True)
 DATA_DIR = Path(__file__).parent.parent / "data"
 
 
+def _has_attributes(available: list[str], required: list[str]) -> bool:
+    """Return True when every required attribute is present in available (case-insensitive)."""
+    have = {a.lower() for a in available}
+    return all(attr.lower() in have for attr in required)
+
+
 @tool
 def search_venues(location: str, min_capacity: int, max_price_per_night: float) -> str:
     """
@@ -38,13 +44,33 @@ def search_venues(location: str, min_capacity: int, max_price_per_night: float) 
 
 
 @tool
-def search_caterers(location: str, headcount: int, max_price_per_person_per_day: float) -> str:
+def search_caterers(
+    location: str,
+    headcount: int,
+    max_price_per_person_per_day: float,
+    required_attributes: list[str] | None = None,
+) -> str:
     """
     Search for catering options by location, headcount, and max price per person per day.
+    required_attributes (e.g. ["kosher"], ["vegan", "nut-free"]) restricts results to caterers
+    whose dietary_accommodations or certifications fields list every requested attribute.
     Returns matching caterers with pricing and services. If no exact price match,
     returns the cheapest options that can serve the group.
     """
     caterers = json.loads((DATA_DIR / "caterers.json").read_text())
+    if required_attributes:
+        caterers = [
+            c for c in caterers
+            if _has_attributes(
+                c.get("dietary_accommodations", []) + c.get("certifications", []),
+                required_attributes,
+            )
+        ]
+        if not caterers:
+            return (
+                f"No caterer in {location} satisfies required attribute(s): "
+                f"{', '.join(required_attributes)}."
+            )
     matches = [
         c for c in caterers
         if location.lower() in c["location"].lower()
@@ -64,13 +90,30 @@ def search_caterers(location: str, headcount: int, max_price_per_person_per_day:
 
 
 @tool
-def search_activities(location: str, headcount: int, max_price_per_person: float) -> str:
+def search_activities(
+    location: str,
+    headcount: int,
+    max_price_per_person: float,
+    required_attributes: list[str] | None = None,
+) -> str:
     """
     Search for group activities by location, group size, and max price per person.
+    required_attributes (e.g. ["wheelchair-accessible"]) restricts results to activities whose
+    accessibility field lists every requested attribute.
     Returns activities within budget that fit the group. If no exact price match,
     returns the cheapest options that accommodate the group size.
     """
     activities = json.loads((DATA_DIR / "activities.json").read_text())
+    if required_attributes:
+        activities = [
+            a for a in activities
+            if _has_attributes(a.get("accessibility", []), required_attributes)
+        ]
+        if not activities:
+            return (
+                f"No activity in {location} satisfies required attribute(s): "
+                f"{', '.join(required_attributes)}."
+            )
     matches = [
         a for a in activities
         if location.lower() in a["location"].lower()

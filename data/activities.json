@@ -8,6 +8,7 @@
     "min_group": 6,
     "max_group": 20,
     "category": "outdoor/water",
+    "accessibility": [],
     "description": "Guided kayaking on crystal-clear Lake Tahoe. Equipment, guide, and snacks included. Scenic cove stops."
   },
   {
@@ -19,6 +20,7 @@
     "min_group": 8,
     "max_group": 30,
     "category": "team-building/indoor",
+    "accessibility": [],
     "description": "Competitive cooking class split into teams. Professional chef judges. Eat what you cook. Great for bonding."
   },
   {
@@ -30,6 +32,7 @@
     "min_group": 10,
     "max_group": 40,
     "category": "outdoor/water",
+    "accessibility": [],
     "description": "Private yacht sunset cruise with appetizers and open bar. Unforgettable views. Premium experience."
   },
   {
@@ -41,6 +44,7 @@
     "min_group": 6,
     "max_group": 24,
     "category": "team-building/indoor",
+    "accessibility": [],
     "description": "Private multi-room escape challenge. Teams of 6 compete. Most affordable team-building option."
   },
   {
@@ -52,6 +56,7 @@
     "min_group": 4,
     "max_group": 20,
     "category": "outdoor",
+    "accessibility": [],
     "description": "Guided half-day hike to Eagle Lake or Emerald Bay overlook. Trail snacks included. Stunning scenery."
   },
   {
@@ -63,6 +68,7 @@
     "min_group": 8,
     "max_group": 30,
     "category": "food/drink",
+    "accessibility": [],
     "description": "Curated tasting of 8 Sierra Foothills wines with cheese pairings. Sommelier-led. Indoor/outdoor setting."
   },
   {
@@ -74,6 +80,7 @@
     "min_group": 4,
     "max_group": 20,
     "category": "outdoor/water",
+    "accessibility": [],
     "description": "Stand-up paddleboard lessons followed by a guided lake paddle. All equipment included. Beginner-friendly."
   },
   {
@@ -85,6 +92,7 @@
     "min_group": 6,
     "max_group": 50,
     "category": "evening/indoor-outdoor",
+    "accessibility": [],
     "description": "Hosted trivia around a fire pit with s'mores. Custom company/tech trivia rounds available. Budget-friendly evening activity."
   }
 ]

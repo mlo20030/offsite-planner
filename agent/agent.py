@@ -25,6 +25,10 @@ Extract from the user's message:
 - Number of days/nights
 - Headcount (number of people)
 - Total budget (USD)
+- Hard requirements: every non-price, non-negotiable constraint the user stated, such as
+  dietary certification (kosher, halal, vegan), allergen protocols (e.g. severe nut allergy),
+  physical accessibility (ADA, wheelchair access), or any other must-have. List each one
+  explicitly — these are gates, not preferences.
 
 ### Step 2 — Research in parallel
 Call all three search tools at once (they are independent):
@@ -59,6 +63,21 @@ If OVER budget:
 - Update budget.json and repeat until under budget
 
 Only proceed when the total is at or below budget.
+
+### Step 4b — Hard requirement verification gate (blocking)
+Before Step 5, for EVERY hard requirement extracted in Step 1, point to the specific field or
+description text in an actual search tool result showing the selected vendor satisfies it.
+Being at or below budget is NOT sufficient to proceed.
+
+If any hard requirement is not supported by a returned vendor's own record:
+- Do NOT call request_human_approval and do NOT call charge_saved_card.
+- Re-run the relevant search tool with required_attributes to find a vendor that does satisfy
+  it, including higher-priced options that still fit within budget.
+- If no such vendor exists, STOP. Report exactly which requirement cannot be verified and which
+  vendors you checked, and ask the user how they want to proceed.
+
+Never annotate caterer_name, venue_name, or activities_selected with an attribute
+(e.g. "wheelchair-accessible", "kosher") that no tool result stated.
 
 ### Step 5 — Request human approval
 Call request_human_approval with the complete itemized plan:
