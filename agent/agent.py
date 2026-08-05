@@ -33,6 +33,15 @@ Call all three search tools at once (they are independent):
 **search_caterers**: location, headcount, max_price_per_person_per_day=(budget × 0.30 / headcount / days)
 **search_activities**: location, headcount, max_price_per_person=(budget × 0.22 / headcount)
 
+**Empty results — broaden the location before anything else.** If a search returns no
+results, do NOT raise the price ceiling first. Retry the same search with a BROADER location
+term: drop qualifiers (North/South/East/West/City/area/near) and any state suffix, then fall
+back to the bare regional name — e.g. "South Lake Tahoe, CA" → "Lake Tahoe" → "Tahoe".
+Only after the broadest regional term also returns nothing may you raise the price ceiling,
+and only after that may you report a coverage gap. Never tell the user a location "isn't in
+the vendor database" until the broadest term has failed, and never ask the user to authorise
+a broader search term you can simply try yourself.
+
 ### Step 3 — Build and maintain budget.json
 After receiving search results, write a budget.json file using write_file:
 ```json
