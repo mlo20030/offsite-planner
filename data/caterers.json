@@ -1,0 +1,57 @@
+[
+  {
+    "id": "tahoe-taste-catering",
+    "name": "Tahoe Taste Catering",
+    "location": "Lake Tahoe",
+    "price_per_person_per_day": 85,
+    "services": ["breakfast", "lunch", "dinner"],
+    "menu_style": "farm-to-table California cuisine",
+    "min_headcount": 8,
+    "max_headcount": 50,
+    "description": "Full-service catering with locally-sourced ingredients. All three meals per day. Most popular choice for corporate offsites."
+  },
+  {
+    "id": "sierra-bbq-co",
+    "name": "Sierra BBQ Co",
+    "location": "Lake Tahoe",
+    "price_per_person_per_day": 55,
+    "services": ["lunch", "dinner"],
+    "menu_style": "BBQ and American comfort food",
+    "min_headcount": 10,
+    "max_headcount": 100,
+    "description": "Casual BBQ catering, great for outdoor offsites. Lunch and dinner only — no breakfast service. Budget-friendly."
+  },
+  {
+    "id": "alpine-chef-services",
+    "name": "Alpine Chef Services",
+    "location": "Lake Tahoe",
+    "price_per_person_per_day": 120,
+    "services": ["breakfast", "brunch", "lunch", "dinner", "snacks", "beverages"],
+    "menu_style": "gourmet multi-course",
+    "min_headcount": 5,
+    "max_headcount": 25,
+    "description": "Private chef experience with gourmet menus. All-inclusive: snacks, beverages, and dietary accommodations included. Premium."
+  },
+  {
+    "id": "mountain-deli",
+    "name": "Mountain Deli Box Lunches",
+    "location": "Lake Tahoe",
+    "price_per_person_per_day": 30,
+    "services": ["breakfast", "lunch"],
+    "menu_style": "sandwiches, salads, wraps, breakfast burritos",
+    "min_headcount": 5,
+    "max_headcount": 200,
+    "description": "Budget boxed meal service. Breakfast burritos and deli-style lunches. No dinner. Most affordable option."
+  },
+  {
+    "id": "tahoe-brews-bites",
+    "name": "Tahoe Brews & Bites",
+    "location": "Lake Tahoe",
+    "price_per_person_per_day": 65,
+    "services": ["lunch", "dinner", "happy hour"],
+    "menu_style": "craft beer pairings, gastropub fare",
+    "min_headcount": 8,
+    "max_headcount": 40,
+    "description": "Casual gastropub catering with local craft beers. Includes afternoon happy hour. Fun vibe for offsite teams."
+  }
+]

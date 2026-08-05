@@ -1,0 +1,13 @@
+[project]
+name = "offsite-planner"
+version = "0.1.0"
+description = "Offsite planning deep agent with budget tracking, human approval, and Stripe checkout"
+requires-python = ">=3.11"
+dependencies = [
+    "deepagents>=0.6",
+    "langchain-anthropic>=0.3",
+    "langgraph>=0.2",
+    "langsmith>=0.2",
+    "streamlit>=1.40",
+    "stripe>=10.0",
+]

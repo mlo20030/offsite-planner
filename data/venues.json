@@ -1,0 +1,47 @@
+[
+  {
+    "id": "pine-ridge-lodge",
+    "name": "Pine Ridge Lodge",
+    "location": "Lake Tahoe",
+    "capacity": 20,
+    "price_per_night": 1800,
+    "amenities": ["conference room", "full kitchen", "hot tub", "fire pit", "mountain views", "parking"],
+    "description": "Spacious mountain lodge with panoramic lake views, ideal for corporate offsites up to 20 people. Full AV setup included."
+  },
+  {
+    "id": "tahoe-vista-retreat",
+    "name": "Tahoe Vista Retreat",
+    "location": "Lake Tahoe",
+    "capacity": 15,
+    "price_per_night": 1200,
+    "amenities": ["meeting room", "kitchen", "deck", "BBQ area", "fast WiFi"],
+    "description": "Modern chalet with dedicated meeting space, 5 bedrooms, sleeps up to 15. Great value for mid-size teams."
+  },
+  {
+    "id": "northstar-cabin-complex",
+    "name": "Northstar Cabin Complex",
+    "location": "Lake Tahoe",
+    "capacity": 25,
+    "price_per_night": 2400,
+    "amenities": ["two buildings", "full conference setup", "catering kitchen", "outdoor amphitheater", "AV equipment"],
+    "description": "Premium offsite venue with two adjacent cabins and professional conference equipment. Best-in-class but pricey."
+  },
+  {
+    "id": "crystal-bay-house",
+    "name": "Crystal Bay House",
+    "location": "Lake Tahoe",
+    "capacity": 12,
+    "price_per_night": 950,
+    "amenities": ["lakefront", "small meeting area", "kitchen", "kayaks included", "private beach"],
+    "description": "Intimate lakefront property with direct beach access. Perfect for groups of 12 or fewer. Most affordable option."
+  },
+  {
+    "id": "squaw-valley-lodge",
+    "name": "Squaw Valley Lodge",
+    "location": "Lake Tahoe",
+    "capacity": 30,
+    "price_per_night": 3200,
+    "amenities": ["full conference rooms", "on-site catering", "ski access", "spa", "fitness center"],
+    "description": "Hotel-style lodge with full conference amenities and all-inclusive options. Premium pricing."
+  }
+]
