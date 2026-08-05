@@ -95,6 +95,7 @@ def build_agent() -> object:
     )
 
     return create_deep_agent(
+        name="offsite_planner",
         model=model,
         tools=[
             search_venues,

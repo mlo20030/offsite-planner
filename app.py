@@ -5,6 +5,7 @@ Trip Planning Deep Agent — Streamlit UI (Privy-inspired)
 import base64 as _b64
 import json
 import os
+import re
 import uuid
 from pathlib import Path
 
@@ -242,6 +243,10 @@ hr { border-color: #E8E6F3 !important; }
 def _init_state():
     if "thread_id" not in st.session_state:
         st.session_state.thread_id = str(uuid.uuid4())
+    if "user_id" not in st.session_state:
+        st.session_state.user_id = os.environ.get("APP_USER_ID", "anonymous")
+    if "planning_facts" not in st.session_state:
+        st.session_state.planning_facts = {}
     if "agent" not in st.session_state:
         from agent.agent import build_agent
         with st.spinner("Loading agent..."):
@@ -327,8 +332,47 @@ def format_approval_html(args: dict) -> str:
     return "".join(rows)
 
 
-def invoke_agent(input_data) -> dict:
-    config = {"configurable": {"thread_id": st.session_state.thread_id}}
+def _headcount_bucket(headcount: int) -> str:
+    if headcount <= 10:
+        return "1-10"
+    if headcount <= 25:
+        return "11-25"
+    if headcount <= 50:
+        return "26-50"
+    return "51+"
+
+
+def extract_planning_facts(prompt: str) -> dict:
+    """Pull bounded-cardinality trace metadata out of the request text."""
+    facts = {}
+    people = re.search(
+        r"(\d+)\s*(?:people|person|persons|attendees|guests|folks)", prompt, re.IGNORECASE
+    )
+    if people:
+        facts["headcount_bucket"] = _headcount_bucket(int(people.group(1)))
+    location = re.search(r"\b(?:in|near|around|at)\s+([A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)*)", prompt)
+    if location:
+        facts["location_requested"] = location.group(1).strip().lower()
+    return facts
+
+
+def invoke_agent(input_data, hitl_stage: str = "planning", **planning_metadata) -> dict:
+    environment = os.environ.get("APP_ENVIRONMENT", "development")
+    metadata = {
+        "environment": environment,
+        "user_id": st.session_state.user_id,
+        "hitl_stage": hitl_stage,
+    }
+    for key in ("location_requested", "headcount_bucket", "plan_outcome", "over_budget"):
+        value = planning_metadata.get(key)
+        if value is not None:
+            metadata[key] = value
+    config = {
+        "configurable": {"thread_id": st.session_state.thread_id},
+        "run_name": "offsite_planner",
+        "metadata": metadata,
+        "tags": ["offsite_planner", environment, f"hitl:{hitl_stage}"],
+    }
     return agent.invoke(input_data, config=config)
 
 
@@ -386,7 +430,7 @@ with st.sidebar:
 
     if st.button("New Session", use_container_width=True):
         for key in ["thread_id", "messages", "pending_approval", "approval_interrupt",
-                    "finished", "checkout_result"]:
+                    "finished", "checkout_result", "planning_facts"]:
             st.session_state.pop(key, None)
         budget_path = PROJECT_ROOT / "budget.json"
         if budget_path.exists():
@@ -519,8 +563,15 @@ if st.session_state.pending_approval and st.session_state.approval_interrupt is 
                 # Save grand_total before clearing interrupt
                 _approval_args = extract_approval_args(st.session_state.approval_interrupt)
                 _approved_total = float(_approval_args.get("grand_total") or 0)
+                _approved_budget = float(_approval_args.get("budget") or 0)
 
-                result = invoke_agent(Command(resume={"decisions": [{"type": "approve"}]}))
+                result = invoke_agent(
+                    Command(resume={"decisions": [{"type": "approve"}]}),
+                    hitl_stage="resumed",
+                    plan_outcome="charged",
+                    over_budget=_approved_total > _approved_budget if _approved_budget else None,
+                    **st.session_state.planning_facts,
+                )
                 last_msg = get_last_message(result)
                 st.session_state.messages.append({"role": "assistant", "content": last_msg})
                 st.session_state.pending_approval = False
@@ -554,7 +605,9 @@ if st.session_state.pending_approval and st.session_state.approval_interrupt is 
                     status.write("Asking agent to revise...")
                     reject_msg = feedback or "Please revise the plan to reduce costs."
                     result = invoke_agent(
-                        Command(resume={"decisions": [{"type": "reject", "message": reject_msg}]})
+                        Command(resume={"decisions": [{"type": "reject", "message": reject_msg}]}),
+                        hitl_stage="resumed",
+                        **st.session_state.planning_facts,
                     )
                     new_interrupts = check_interrupts(result)
                     if new_interrupts:
@@ -615,7 +668,11 @@ if not st.session_state.pending_approval and not st.session_state.finished:
         with st.chat_message("assistant"):
             with st.status("Planning your trip...", expanded=True) as status:
                 status.write("Starting research across venues, food, and activities...")
-                result = invoke_agent({"messages": [{"role": "user", "content": prompt}]})
+                st.session_state.planning_facts = extract_planning_facts(prompt)
+                result = invoke_agent(
+                    {"messages": [{"role": "user", "content": prompt}]},
+                    **st.session_state.planning_facts,
+                )
                 interrupts = check_interrupts(result)
 
                 if interrupts:
