@@ -1,0 +1,37 @@
+.github/instructions/corridor.instructions.md
+  s_c19c08b8d9dc2a::t_6494788d30c403 1-7
+.gitignore
+  s_c19c08b8d9dc2a::t_2b79813ae0e40f 1-10
+agent/agent.py
+  s_c19c08b8d9dc2a::t_028774ce526c49 1-109
+agent/subagents.py
+  s_c19c08b8d9dc2a::t_6622865d06ed4e 1-65
+agent/tools.py
+  s_c19c08b8d9dc2a::t_07747d223db9c3 1-148
+app.py
+  s_c19c08b8d9dc2a::t_0845ae765c5f57 1-638
+data/activities.json
+  s_c19c08b8d9dc2a::t_49ff757295d6a8 1-90
+data/caterers.json
+  s_c19c08b8d9dc2a::t_89291f9cfeb4eb 1-57
+data/venues.json
+  s_c19c08b8d9dc2a::t_024c12492e8074 1-47
+pyproject.toml
+  s_c19c08b8d9dc2a::t_d9920ae350cd3f 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "5e42cd1c6a443feee0eeae7eb285c6660cedb750",
+  "prompts": {},
+  "sessions": {
+    "s_c19c08b8d9dc2a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44f9e0eb-8b01-44f1-9214-237ca9c5c379",
+        "model": "unknown"
+      },
+      "human_author": "mlo20030 <morganelizabeth03@gmail.com>"
+    }
+  }
+}
