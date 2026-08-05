@@ -9,6 +9,10 @@ load_dotenv(Path(__file__).parent.parent / ".env", override=True)
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 
+# Reconciled total from the most recent successful approval; charge_saved_card
+# refuses any amount that does not match it.
+_LAST_APPROVED_TOTAL: float | None = None
+
 
 @tool
 def search_venues(location: str, min_capacity: int, max_price_per_night: float) -> str:
@@ -109,6 +113,24 @@ def request_human_approval(
 
     Returns a confirmation message if approved by the human reviewer.
     """
+    global _LAST_APPROVED_TOTAL
+
+    computed = (
+        venue_cost_total + food_cost_total + activities_cost_total + miscellaneous_cost
+    )
+    if abs(computed - grand_total) > 0.01:
+        return (
+            f"ERROR: grand_total does not reconcile with the line items — approval not requested.\n"
+            f"  Itemized sum: ${computed:,.2f} "
+            f"(venue {venue_cost_total:,.2f} + food {food_cost_total:,.2f} "
+            f"+ activities {activities_cost_total:,.2f} + misc {miscellaneous_cost:,.2f})\n"
+            f"  Supplied grand_total: ${grand_total:,.2f}\n"
+            f"  Delta: ${grand_total - computed:,.2f}\n"
+            f"Re-add the four line items and call request_human_approval again with the "
+            f"corrected grand_total. Do not carry a total forward from an earlier draft."
+        )
+
+    _LAST_APPROVED_TOTAL = round(computed, 2)
     remaining = budget - grand_total
     status = "✅ WITHIN BUDGET" if grand_total <= budget else "❌ OVER BUDGET"
     return (
@@ -119,6 +141,7 @@ def request_human_approval(
         f"  Activities: {activities_selected} — ${activities_cost_total:,.2f}\n"
         f"  Miscellaneous: ${miscellaneous_cost:,.2f}\n"
         f"  Grand Total: ${grand_total:,.2f} ({status})\n"
+        f"  Reconciled line-item sum: ${computed:,.2f}\n"
         f"  Budget: ${budget:,.2f} | Remaining: ${remaining:,.2f}"
     )
 
@@ -129,6 +152,18 @@ def charge_saved_card(total_amount_usd: float, trip_description: str) -> str:
     Charge the pre-authorized AMEX card for the approved trip total.
     Returns payment intent ID, status, card details, and a receipt URL.
     """
+    if _LAST_APPROVED_TOTAL is None:
+        return (
+            "ERROR: no approved plan on record — call request_human_approval first. "
+            "Card was not charged."
+        )
+    if abs(total_amount_usd - _LAST_APPROVED_TOTAL) > 0.01:
+        return (
+            f"ERROR: total_amount_usd ${total_amount_usd:,.2f} does not match the approved "
+            f"reconciled total ${_LAST_APPROVED_TOTAL:,.2f}. Card was not charged. "
+            f"Charge the approved total exactly."
+        )
+
     import hashlib
     import time
 

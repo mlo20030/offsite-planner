@@ -69,6 +69,10 @@ Call request_human_approval with the complete itemized plan:
 - grand_total, budget
 - itinerary_summary (3-5 line day-by-day overview)
 
+grand_total MUST equal venue_cost_total + food_cost_total + activities_cost_total +
+miscellaneous_cost exactly. Re-add the four numbers before calling the tool; do not carry
+a total forward from an earlier draft of the plan.
+
 ### Step 6 — Charge
 After approval, call charge_saved_card with:
 - total_amount_usd: the approved grand total
